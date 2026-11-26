@@ -1,0 +1,9 @@
+data/raw/*.csv
+data/raw/*.zip
+data/*.db
+data/quarantine/
+outputs/*.png
+outputs/*.csv
+__pycache__/
+.pytest_cache/
+.venv/
