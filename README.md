@@ -77,7 +77,15 @@ If you just want to check that the code runs without downloading ~150 MB, `pytho
 
 ## Results
 
-_Coming soon - I'm adding the findings and charts from the full dataset here._
+Numbers from a full run on CMS Sample 1:
+
+- **Data loaded:** 116,352 patients, 843,630 claims (inpatient + outpatient) and 5.43M prescription fills
+- **Data quality:** 15 checks, 120,616 rows quarantined - mostly prescriptions with zero days supply and claims with negative payments
+- **Chronic conditions drive cost:** patients with 5 or more chronic conditions cost **11.8x more** in claims than patients with 0-1 conditions ($32,045 vs $2,723 per patient on average), and the average goes up with every extra condition
+- **30-day readmission rate:** **10.05%** - 6,700 of 66,650 hospital stays were followed by another admission within 30 days
+- **Spend is spread out:** the top 10 patients make up only 0.2% of total spend, and the top 10 drugs only 0.2% of drug spend
+
+A note on the monthly spend trend (`outputs/monthly_spend_trend.png`): it looks like spending rises in 2008 and then falls through 2010, but that's mostly how the data is built, not a real trend. The patient list comes from the 2008 file, so the first few months only include claims that started at the end of 2007, and over 2009-2010 some of those patients die or leave Medicare, so fewer claims come in.
 
 ## What I'd do next
 
