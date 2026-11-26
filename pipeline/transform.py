@@ -42,7 +42,26 @@ def transform_beneficiary(df: pl.DataFrame) -> pl.DataFrame:
     return out.unique(subset="patient_id", keep="first")
 
 
+def merge_segments(df: pl.DataFrame) -> pl.DataFrame:
+    # Long claims are split into 2 rows with the same CLM_ID (SEGMENT 1 and 2).
+    # Segment 2 has no dates but has its own payment, so: keep segment 1's
+    # details and add up the payments -> one row per claim.
+    other_cols = [c for c in df.columns if c not in ("CLM_ID", "SEGMENT", "CLM_PMT_AMT")]
+    return (
+        df.sort(["CLM_ID", "SEGMENT"])
+        .group_by("CLM_ID", maintain_order=True)
+        .agg(
+            *[pl.col(c).first() for c in other_cols],
+            pl.col("CLM_PMT_AMT").sum(),
+            pl.col("SEGMENT").n_unique().alias("segments"),
+            # same claim + same segment more than once = a real duplicate
+            (pl.len() - pl.col("SEGMENT").n_unique()).alias("duplicate_rows"),
+        )
+    )
+
+
 def _claims_frame(df: pl.DataFrame, claim_type: str) -> pl.DataFrame:
+    df = merge_segments(df)
     if claim_type == "inpatient":
         stay = [_to_date("CLM_ADMSN_DT").alias("admission_date"),
                 _to_date("NCH_BENE_DSCHRG_DT").alias("discharge_date")]
@@ -58,6 +77,8 @@ def _claims_frame(df: pl.DataFrame, claim_type: str) -> pl.DataFrame:
         pl.col("PRVDR_NUM").alias("provider_id"),
         pl.col("CLM_PMT_AMT").cast(pl.Float64).alias("payment_amount"),
         pl.col("ICD9_DGNS_CD_1").alias("primary_diagnosis"),
+        pl.col("segments"),
+        pl.col("duplicate_rows"),
         *stay,
     )
 

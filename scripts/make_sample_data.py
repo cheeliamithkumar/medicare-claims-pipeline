@@ -59,20 +59,20 @@ def main() -> None:
             stay = max(1, int(random.expovariate(1 / 5)))
             disch = admit + timedelta(days=stay)
             paid = round(random.lognormvariate(8.8, 0.7) * (1 + 0.15 * burden[pid]), -1)
-            ip_rows.append([pid, clm, ymd(admit), ymd(disch), f"{random.randint(10000, 99999)}",
+            ip_rows.append([pid, clm, 1, ymd(admit), ymd(disch), f"{random.randint(10000, 99999)}",
                             paid, ymd(admit), ymd(disch), stay, random.choice(DIAGNOSES)])
             if random.random() < 0.15:  # some patients come back soon after discharge
                 clm += 1
                 re_admit = disch + timedelta(days=random.randint(2, 28))
                 re_disch = re_admit + timedelta(days=max(1, stay // 2))
-                ip_rows.append([pid, clm, ymd(re_admit), ymd(re_disch), f"{random.randint(10000, 99999)}",
+                ip_rows.append([pid, clm, 1, ymd(re_admit), ymd(re_disch), f"{random.randint(10000, 99999)}",
                                 round(paid * 0.8, -1), ymd(re_admit), ymd(re_disch), max(1, stay // 2),
                                 random.choice(DIAGNOSES)])
-    ip_rows.append(ip_rows[0])                                   # duplicate claim
-    ip_rows.append(["FFFFFFFFFFFFFFFF", 199999999999, "20090105", "20090110", "12345",
+    ip_rows.append(ip_rows[0])                                   # exact duplicate row
+    ip_rows.append(["FFFFFFFFFFFFFFFF", 199999999999, 1, "20090105", "20090110", "12345",
                     9000, "20090105", "20090110", 5, "486"])     # unknown patient
     write("DE1_0_2008_to_2010_Inpatient_Claims_Sample_1.csv",
-          ["DESYNPUF_ID", "CLM_ID", "CLM_FROM_DT", "CLM_THRU_DT", "PRVDR_NUM", "CLM_PMT_AMT",
+          ["DESYNPUF_ID", "CLM_ID", "SEGMENT", "CLM_FROM_DT", "CLM_THRU_DT", "PRVDR_NUM", "CLM_PMT_AMT",
            "CLM_ADMSN_DT", "NCH_BENE_DSCHRG_DT", "CLM_UTLZTN_DAY_CNT", "ICD9_DGNS_CD_1"], ip_rows)
 
     op_rows, clm = [], 500000000000
@@ -81,12 +81,15 @@ def main() -> None:
             clm += 1
             d = rand_date()
             paid = round(random.lognormvariate(4.6, 1.0) * (1 + 0.1 * burden[pid]), -1)
-            op_rows.append([pid, clm, ymd(d), ymd(d), f"{random.randint(10000, 99999)}", paid,
+            op_rows.append([pid, clm, 1, ymd(d), ymd(d), f"{random.randint(10000, 99999)}", paid,
                             random.choice(DIAGNOSES)])
-    op_rows[5][5] = -250.0                                       # negative payment
-    op_rows[9][3] = ymd(date(2007, 12, 1))                       # end date before start date
+            if random.random() < 0.015:  # some claims have a 2nd segment (no dates, extra payment)
+                op_rows.append([pid, clm, 2, "", "", "", round(paid * 0.3, -1), ""])
+    first_seg = [r for r in op_rows if r[2] == 1]
+    first_seg[5][6] = -250.0                                     # negative payment
+    first_seg[9][4] = ymd(date(2007, 12, 1))                     # end date before start date
     write("DE1_0_2008_to_2010_Outpatient_Claims_Sample_1.csv",
-          ["DESYNPUF_ID", "CLM_ID", "CLM_FROM_DT", "CLM_THRU_DT", "PRVDR_NUM", "CLM_PMT_AMT",
+          ["DESYNPUF_ID", "CLM_ID", "SEGMENT", "CLM_FROM_DT", "CLM_THRU_DT", "PRVDR_NUM", "CLM_PMT_AMT",
            "ICD9_DGNS_CD_1"], op_rows)
 
     rx_rows, pde = [], 800000000000

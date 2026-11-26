@@ -35,6 +35,8 @@ CHECKS = [
     Check("dim_beneficiary", "age outside 0-110", False,
           lambda t: t["dim_beneficiary"].filter(~pl.col("age").is_between(0, 110))),
     # Claims
+    Check("fact_claims", "duplicate claim rows", True,
+          lambda t: t["fact_claims"].filter(pl.col("duplicate_rows") > 0)),
     Check("fact_claims", "duplicate claim_id", True,
           lambda t: _duplicates(t["fact_claims"], "claim_id")),
     Check("fact_claims", "negative payment", True,

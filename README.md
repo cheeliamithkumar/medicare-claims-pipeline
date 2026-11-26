@@ -46,6 +46,8 @@ Claims data is messy, so I added checks before anything gets loaded:
 
 Rows that fail a critical check go into `data/quarantine/` with the reason attached instead of being loaded. Every check and how many rows failed is written to `outputs/data_quality_report.csv`.
 
+One thing I learned from this: on my first run the duplicate check flagged ~22,000 outpatient claim IDs. When I looked into it, they weren't real duplicates. CMS splits long claims into two rows with the same claim ID (`SEGMENT` 1 and 2), and the segment 2 row has no dates but has its own payment amount. Dropping them would have under-counted spend, so the pipeline now merges the segments into one claim (dates from segment 1, payments added together) and only flags rows that are actually repeated.
+
 ### SQL analysis
 
 All the queries are in `sql/analysis.sql`. I used this project to practise CTEs and window functions:

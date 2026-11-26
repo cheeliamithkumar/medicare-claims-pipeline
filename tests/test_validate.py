@@ -11,7 +11,8 @@ def _tables(claims_rows):
     claims = pl.DataFrame(claims_rows, schema={
         "claim_id": pl.Utf8, "patient_id": pl.Utf8, "claim_type": pl.Utf8,
         "claim_from_date": pl.Date, "claim_thru_date": pl.Date,
-        "payment_amount": pl.Float64, "claim_days": pl.Int64}, orient="row")
+        "payment_amount": pl.Float64, "claim_days": pl.Int64}, orient="row"
+    ).with_columns(pl.lit(0).alias("duplicate_rows"))
     rx = pl.DataFrame({"rx_id": ["R1"], "patient_id": ["A"], "days_supply": [30],
                        "total_cost": [10.0], "patient_paid": [2.0]})
     return {"dim_beneficiary": bene, "fact_claims": claims, "fact_rx": rx}
