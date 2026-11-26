@@ -85,7 +85,13 @@ Numbers from a full run on CMS Sample 1:
 - **30-day readmission rate:** **10.05%** - 6,700 of 66,650 hospital stays were followed by another admission within 30 days
 - **Spend is spread out:** the top 10 patients make up only 0.2% of total spend, and the top 10 drugs only 0.2% of drug spend
 
-A note on the monthly spend trend (`outputs/monthly_spend_trend.png`): it looks like spending rises in 2008 and then falls through 2010, but that's mostly how the data is built, not a real trend. The patient list comes from the 2008 file, so the first few months only include claims that started at the end of 2007, and over 2009-2010 some of those patients die or leave Medicare, so fewer claims come in.
+![Average spend by number of chronic conditions](images/spend_by_chronic_conditions.png)
+
+![Monthly spend](images/monthly_spend_trend.png)
+
+A note on the monthly chart: it looks like spending rises in 2008 and then falls through 2010, but that's mostly how the data is built, not a real trend. The patient list comes from the 2008 file, so the first few months only include claims that started at the end of 2007, and over 2009-2010 some of those patients die or leave Medicare, so fewer claims come in.
+
+![Top 10 drugs by cost](images/top_drugs_by_cost.png)
 
 ## What I'd do next
 
