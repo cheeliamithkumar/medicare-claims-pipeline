@@ -93,6 +93,14 @@ A note on the monthly chart: it looks like spending rises in 2008 and then falls
 
 ![Top 10 drugs by cost](images/top_drugs_by_cost.png)
 
+## Project documents
+
+I also wrote the business analysis documents for this project, to practise how a data solution is specified and signed off:
+
+- [Business Requirements Document](docs/BRD.md) - objectives, scope, stakeholders and requirements
+- [Functional Specification](docs/FSD.md) - functions, data model, business rules and calculations
+- [UAT test cases](docs/UAT_Test_Cases.md) - test scenarios mapped to each requirement, with results
+
 ## What I'd do next
 
 - Move it to PostgreSQL and schedule the pipeline
